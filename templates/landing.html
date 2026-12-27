@@ -16,7 +16,7 @@
     </p>
     <div class="hero-actions">
         <a href="{{ url_for('register') }}" class="btn-primary">Create free account</a>
-        <a href="#features" class="btn-primary">See how it works</a>
+        <button type="button" class="btn-primary" id="open-video">See how it works</button>
     </div>
 
     <div class="mock-window">
@@ -85,4 +85,50 @@
     </div>
 </section>
 
+<dialog class="video-modal" id="video-modal" aria-labelledby="video-modal-title">
+    <div class="video-modal-inner">
+        <div class="video-modal-header">
+            <h2 class="video-modal-title" id="video-modal-title">See how Spendly works</h2>
+            <button type="button" class="video-modal-close" id="close-video" aria-label="Close video">&times;</button>
+        </div>
+        {# Placeholder video: replace the ID after /embed/ with your own #}
+        <div class="video-frame" id="video-frame"
+             data-src="https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ"></div>
+    </div>
+</dialog>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    (function () {
+        const modal = document.getElementById("video-modal");
+        const frame = document.getElementById("video-frame");
+
+        document.getElementById("open-video").addEventListener("click", function () {
+            const iframe = document.createElement("iframe");
+            iframe.src = frame.dataset.src;
+            iframe.title = "How Spendly works";
+            iframe.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+            iframe.allowFullscreen = true;
+            iframe.referrerPolicy = "strict-origin-when-cross-origin";
+            frame.replaceChildren(iframe);
+            modal.showModal();
+        });
+
+        document.getElementById("close-video").addEventListener("click", function () {
+            modal.close();
+        });
+
+        // The inner wrapper fills the dialog, so a click on the dialog itself is a click outside it.
+        modal.addEventListener("click", function (event) {
+            if (event.target === modal) modal.close();
+        });
+
+        // Runs however the modal closes (button, outside click, Escape). Removing the player stops the video.
+        modal.addEventListener("close", function () {
+            frame.replaceChildren();
+        });
+    })();
+</script>
 {% endblock %}
